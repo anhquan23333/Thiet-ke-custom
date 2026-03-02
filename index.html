@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiết Kế Tên 3D - Gửi Email</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+    <style>
+        body { font-family: 'Montserrat', sans-serif; margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); background-size: 400% 400%; animation: gradientBG 15s ease infinite; overflow: hidden; }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .blob { position: absolute; filter: blur(40px); z-index: -1; opacity: 0.8; animation: float 10s infinite ease-in-out alternate; }
+        .blob1 { width: 300px; height: 300px; background: #a18cd1; border-radius: 50%; top: -50px; left: -50px; }
+        .blob2 { width: 400px; height: 400px; background: #ffc3a0; border-radius: 50%; bottom: -100px; right: -50px; animation-delay: -5s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(30px, 50px) scale(1.1); } }
+        .card { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15); padding: 40px 30px; border-radius: 30px; width: 90%; max-width: 420px; text-align: center; z-index: 1; }
+        h2 { color: #fff; margin-top: 0; font-size: 26px; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; color: #fff; font-size: 14px; margin-bottom: 8px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.1);}
+        input[type="text"] { width: 100%; padding: 15px; font-size: 16px; font-family: 'Montserrat', sans-serif; background: rgba(255, 255, 255, 0.3); border: 1px solid rgba(255,255,255,0.6); border-radius: 15px; outline: none; color: #333; transition: 0.3s; box-sizing: border-box; }
+        input[type="text"]::placeholder { color: rgba(50,50,50,0.5); }
+        input[type="text"]:focus { background: rgba(255,255,255,0.5); box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+        input[type="range"] { width: 100%; -webkit-appearance: none; background: transparent; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: #fff; cursor: pointer; margin-top: -8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        input[type="range"]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: rgba(255,255,255,0.4); border-radius: 5px; }
+        #preview { background: rgba(255, 255, 255, 0.3); border: 1px solid rgba(255,255,255,0.6); padding: 25px; border-radius: 20px; font-size: 35px; font-weight: 700; min-height: 50px; display: flex; justify-content: center; align-items: center; margin-bottom: 25px; overflow: hidden; white-space: nowrap; color: #333; text-shadow: 0 2px 5px rgba(255,255,255,0.5); }
+        button { width: 100%; background: linear-gradient(135deg, rgba(255,255,255,0.4), rgba(255,255,255,0.1)); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.5); color: #333; padding: 16px; font-size: 16px; border-radius: 15px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        button:hover { background: rgba(255,255,255,0.5); transform: translateY(-2px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="card">
+    <h2>💧 Liquid 3D Text</h2>
+    
+    <div class="input-group">
+        <input type="text" id="nameInput" placeholder="Nhập tên khách hàng..." autocomplete="off">
+    </div>
+
+    <div class="input-group">
+        <label>Khoảng cách chữ: <span id="spacingValue">0</span>px</label>
+        <input type="range" id="spacingInput" min="0" max="50" value="0">
+    </div>
+
+    <div id="preview">Tên Của Bạn</div>
+    
+    <button id="downloadBtn" disabled>Đang tải Font...</button>
+</div>
+
+<script>
+    const nameInput = document.getElementById('nameInput');
+    const spacingInput = document.getElementById('spacingInput');
+    const spacingValue = document.getElementById('spacingValue');
+    const preview = document.getElementById('preview');
+    const downloadBtn = document.getElementById('downloadBtn');
+    
+    let vectorFont = null;
+
+    opentype.load('https://cdn.jsdelivr.net/gh/JulietaUla/Montserrat@master/fonts/ttf/Montserrat-Bold.ttf', function(err, font) {
+        if (!err) {
+            vectorFont = font;
+            downloadBtn.textContent = "Gửi File Thiết Kế Qua Email";
+            downloadBtn.disabled = false;
+        }
+    });
+
+    function updatePreview() {
+        const text = nameInput.value.trim() || 'Tên Của Bạn';
+        const spacing = spacingInput.value;
+        preview.textContent = text;
+        preview.style.letterSpacing = spacing + 'px';
+        spacingValue.textContent = spacing;
+    }
+
+    nameInput.addEventListener('input', updatePreview);
+    spacingInput.addEventListener('input', updatePreview);
+
+    downloadBtn.addEventListener('click', () => {
+        const text = nameInput.value.trim();
+        if (!text || !vectorFont) return;
+
+        // Đổi trạng thái nút
+        downloadBtn.textContent = "Đang gửi đi...";
+        downloadBtn.disabled = true;
+
+        const spacing = parseFloat(spacingInput.value);
+        const fontSize = 100;
+        let path = new opentype.Path();
+        let x = 0; const y = 100;
+
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+            const charPath = vectorFont.getPath(char, x, y, fontSize);
+            path.extend(charPath);
+            x += vectorFont.getAdvanceWidth(char, fontSize) + spacing;
+        }
+
+        const boundingBox = path.getBoundingBox();
+        const padding = 10; 
+        const width = boundingBox.x2 - boundingBox.x1 + (padding * 2);
+        const height = boundingBox.y2 - boundingBox.y1 + (padding * 2);
+        const viewBox = `${boundingBox.x1 - padding} ${boundingBox.y1 - padding} ${width} ${height}`;
+
+        const svgContent = `<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">
+    <path d="${path.toPathData()}" fill="black" />
+</svg>`;
+
+        // Đóng gói SVG thành file đính kèm
+        const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+        const file = new File([blob], `Vector_${text.replace(/\s+/g, '_')}.svg`, { type: 'image/svg+xml' });
+
+        // Tạo form data để gửi
+        const formData = new FormData();
+        formData.append("Tên_Khách", text);
+        formData.append("Khoảng_cách", spacingInput.value + "px");
+        formData.append("File_SVG", file);
+        formData.append("_captcha", "false"); // Tắt xác thực robot
+
+        // THAY EMAIL CỦA BẠN VÀO DÒNG BÊN DƯỚI
+        fetch("https://formsubmit.co/ajax/EMAIL_CUA_BAN@gmail.com", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert("Đã gửi thành công! Hãy kiểm tra Email của bạn.");
+            downloadBtn.textContent = "Gửi File Thiết Kế Qua Email";
+            downloadBtn.disabled = false;
+        })
+        .catch(error => {
+            alert("Có lỗi xảy ra, vui lòng thử lại!");
+            downloadBtn.textContent = "Gửi File Thiết Kế Qua Email";
+            downloadBtn.disabled = false;
+        });
+    });
+</script>
+
+</body>
+</html>
